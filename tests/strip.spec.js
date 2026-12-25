@@ -151,6 +151,12 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
         <nav class="green" style="position: sticky; top: 0; height: 50px"></nav>
         <section><header class="green" style="position: sticky; top: 0; height: 50px"></header></section>
       </main>`],
+    ["a site header and navigation that stick inside main go from a page scrolled down, too", 320 * 200, `
+      <main>
+        <header class="red" style="position: sticky; top: 0; height: 40px"></header>
+        <nav class="red" style="position: sticky; top: 40px; height: 40px"></nav>
+        <div style="height: 600px"></div><div id="here" class="green" style="height: 600px"></div>
+      </main>`],
     ["a fixed main stays, the side bar next to it goes", 240 * 200, `
       <aside class="red" style="position: fixed; inset: 0 auto 0 0; width: 80px"></aside>
       <main class="green" style="position: fixed; inset: 0 0 0 80px"></main>`],
