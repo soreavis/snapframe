@@ -122,12 +122,13 @@ test.describe("--strip on the command line", () => {
 
 test.describe("what --strip keeps, in green, and takes out, in red", () => {
   for (const [name, content, body] of [
-    ["the header of an article or another block stays, the header of the site goes", 320 * 80, `
+    ["the header of an article or another block stays, the header of the site goes", 320 * 100, `
       <header class="red" style="height: 40px"></header>
       <article><header class="green" style="height: 20px"></header></article>
       <aside><header class="green" style="height: 20px"></header></aside>
       <section><header class="green" style="height: 20px"></header></section>
-      <main><header class="green" style="height: 20px"></header></main>`],
+      <main><header class="green" style="height: 20px"></header></main>
+      <div role="main"><header class="green" style="height: 20px"></header></div>`],
     ["navigation and boxes with the role of a header go", 320 * 50, `
       <nav class="red" style="height: 20px"></nav>
       <div class="red" role="banner" style="height: 20px"></div>
@@ -149,12 +150,17 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <div style="position: fixed; inset: 0 0 0 80px"><main class="green" style="height: 200px">
         <button class="red" style="position: fixed; right: 0; bottom: 0"></button>
       </main></div>`],
+    ["main content that is marked by its role stays, fixed or in a fixed box", 240 * 200, `
+      <aside class="red" style="position: fixed; inset: 0 auto 0 0; width: 80px"></aside>
+      <div role="main" class="green" style="position: fixed; inset: 0 0 100px 80px"></div>
+      <div style="position: fixed; inset: 100px 0 0 80px"><div role="main" class="green" style="height: 100px"></div></div>`],
     ["a fixed page stays", 320 * 50, `
       <html style="position: fixed; width: 100%"><body style="position: fixed; width: 100%">
       <div class="green" style="height: 50px"></div>`],
-    ["sticky blocks stay in main, article and table, a sticky bar above them goes", 320 * 120, `
+    ["sticky blocks stay in main, article and table, a sticky bar above them goes", 320 * 160, `
       <div class="red" style="position: sticky; top: 0; height: 20px"></div>
       <main><div class="green" style="position: sticky; top: 0; height: 40px"></div></main>
+      <div role="main"><div class="green" style="position: sticky; top: 0; height: 40px"></div></div>
       <article><div class="green" style="position: sticky; top: 0; height: 40px"></div></article>
       <table style="border-collapse: collapse"><tr>
         <th class="green" style="position: sticky; top: 0; width: 320px; height: 40px; padding: 0"></th>
@@ -171,6 +177,9 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <html class="has-scroll-top"><body class="has-back-to-top">
       <a class="red back-to-top" style="display: block; height: 20px"></a>
       <div class="green" style="height: 50px"></div>`],
+    ["main content stays when its own class or that of a box around it names a widget", 320 * 100, `
+      <div class="has-back-to-top"><main class="green with-scroll-top" style="height: 50px"></main></div>
+      <div class="has-back-to-top"><div role="main" class="green with-scroll-top" style="height: 50px"></div></div>`],
     ["a widget that forces itself visible goes", 320 * 50, `
       <access-widget-ui><template shadowrootmode="open">
         <style>:host { display: block !important; visibility: visible !important; opacity: 1 !important }</style>
