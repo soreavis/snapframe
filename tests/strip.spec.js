@@ -190,6 +190,8 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <div class="green" style="height: 50px"></div>`],
     ["an overlay that covers the screen stays", 320 * 200, `
       <div class="green" style="position: fixed; inset: 0"></div>`],
+    ["an SVG that covers the screen stays", 320 * 200, `
+      <svg class="green" style="position: fixed; inset: 0; width: 100%; height: 100%"></svg>`],
   ]) {
     test(name, async () => {
       served = { body: `<!doctype html><style>body { margin: 0 } .green { background: #0f0 } .red { background: #f00 }</style>${body}` };
