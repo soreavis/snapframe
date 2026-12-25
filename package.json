@@ -1,6 +1,6 @@
 {
   "name": "snapframe",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Capture any webpage in multiple viewports with one click. Built with Playwright.",
   "main": "lib/capture.js",
   "bin": {
