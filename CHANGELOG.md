@@ -18,6 +18,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semant
 
 - `--clean`, `--full-page`, `--max-width` and `--pdf` work on a page whose Content-Security-Policy forbids inline styles. They add CSS to the page, and the capture failed.
 
+- The same options no longer hang on an XML file, such as a feed or a sitemap. In the web UI each hung capture kept one of the three browser slots until a restart. `--clean` and `--max-width` also work on an SVG.
+
 - The web UI listens on `127.0.0.1` only. It listened on every network interface, so anyone on the same network could use it. Opening it from another device or through a published container port no longer works.
 
 - `npx playwright install chromium` no longer hangs on Node 26, the current LTS. Playwright 1.58.2's unzip stalls after the download on Node 26; 1.61.1 has the fix and also supports Ubuntu 26.04.

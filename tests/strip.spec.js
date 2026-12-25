@@ -85,6 +85,20 @@ test.describe("--strip on the command line", () => {
     expect(await count(image)).toEqual({ content: 160 * 100, furniture: 0 });
   });
 
+  test("works on an SVG", async () => {
+    served = {
+      headers: { "Content-Type": "image/svg+xml" },
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="100"><rect width="320" height="100" fill="#0f0"/></svg>`,
+    };
+    expect(await count(await cli(pageUrl, ...SIZE, "--strip", "--clean"))).toEqual({ content: 320 * 100, furniture: 0 });
+  });
+
+  test("ends on an XML page, also when an element is called header", async () => {
+    served = { headers: { "Content-Type": "text/xml" }, body: "<feed><header><title>t</title></header></feed>" };
+    const image = await cli(pageUrl, ...SIZE, "--strip", "--clean");
+    expect(await sharp(image).metadata()).toMatchObject({ width: 320, height: 200 });
+  });
+
   test("is listed in the help", async () => {
     expect((await cli("--help")).toString()).toMatch(/^ +--strip +\w/m);
   });
