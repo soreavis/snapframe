@@ -117,6 +117,9 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
         <header class="red" role="banner" style="height: 40px"></header>
         <div class="green" style="height: 50px"></div>
       </main>`],
+    ["a header that starts below 200px stays, even when it moves up", 320 * 50, `
+      <header class="red" style="height: 190px"></header>
+      <div><header class="green" style="height: 50px; margin-top: 20px"></header></div>`],
   ]) {
     test(name, async () => {
       served = { body: `<!doctype html><style>body { margin: 0 } .green { background: #0f0 } .red { background: #f00 }</style>${body}` };
