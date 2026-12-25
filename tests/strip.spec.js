@@ -120,6 +120,23 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
     ["a header that starts below 200px stays, even when it moves up", 320 * 50, `
       <header class="red" style="height: 190px"></header>
       <div><header class="green" style="height: 50px; margin-top: 20px"></header></div>`],
+    ["a fixed main stays, the side bar next to it goes", 240 * 200, `
+      <aside class="red" style="position: fixed; inset: 0 auto 0 0; width: 80px"></aside>
+      <main class="green" style="position: fixed; inset: 0 0 0 80px"></main>`],
+    ["a fixed box around main stays, a fixed button inside main goes", 240 * 200, `
+      <div style="position: fixed; inset: 0 0 0 80px"><main class="green" style="height: 200px">
+        <button class="red" style="position: fixed; right: 0; bottom: 0"></button>
+      </main></div>`],
+    ["a fixed page stays", 320 * 50, `
+      <html style="position: fixed; width: 100%"><body style="position: fixed; width: 100%">
+      <div class="green" style="height: 50px"></div>`],
+    ["sticky blocks stay in main, article and table, a sticky bar above them goes", 320 * 120, `
+      <div class="red" style="position: sticky; top: 0; height: 20px"></div>
+      <main><div class="green" style="position: sticky; top: 0; height: 40px"></div></main>
+      <article><div class="green" style="position: sticky; top: 0; height: 40px"></div></article>
+      <table style="border-collapse: collapse"><tr>
+        <th class="green" style="position: sticky; top: 0; width: 320px; height: 40px; padding: 0"></th>
+      </tr></table>`],
   ]) {
     test(name, async () => {
       served = { body: `<!doctype html><style>body { margin: 0 } .green { background: #0f0 } .red { background: #f00 }</style>${body}` };
