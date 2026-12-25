@@ -19,7 +19,17 @@ const PAGE = `<body style="margin: 0; background: #0f0">
 const WHOLE_PAGE = { bar: "ff0000", overlay: "0000ff", content: "00ff00" };
 const CONTENT_ONLY = { bar: "00ff00", overlay: "00ff00", content: "00ff00" };
 
+const SIZE = ["-w", "320", "--height", "200", "--quiet"];
+
 let fixture, webUi, pageUrl, webUiUrl;
+let served; // what the fixture server answers: { body, headers }
+
+/** Pixels of pure green, which stands for content, and of pure red, which stands for furniture */
+async function count(image) {
+  const pixels = (await sharp(image).removeAlpha().raw().toBuffer()).toString("hex").match(/.{6}/g);
+  const of = (colour) => pixels.filter((pixel) => pixel === colour).length;
+  return { content: of("00ff00"), furniture: of("ff0000") };
+}
 
 async function colours(image) {
   const at = async (left, top) =>
@@ -28,12 +38,21 @@ async function colours(image) {
 }
 
 async function cli(...args) {
-  const { stdout } = await run(process.execPath, [...PRELOAD, "bin/snapframe.js", ...args], { cwd: ROOT, encoding: "buffer" });
+  const { stdout } = await run(process.execPath, [...PRELOAD, "bin/snapframe.js", ...args], {
+    cwd: ROOT,
+    encoding: "buffer",
+    timeout: 50_000, // ends a hung capture before the test's own limit does
+  });
   return stdout;
 }
 
+test.beforeEach(() => {
+  served = { body: PAGE };
+});
+
 test.beforeAll(async () => {
-  fixture = http.createServer((req, res) => res.setHeader("Content-Type", "text/html").end(PAGE)).listen(0, "127.0.0.1");
+  fixture = http.createServer((req, res) =>
+    res.writeHead(200, { "Content-Type": "text/html", ...served.headers }).end(served.body)).listen(0, "127.0.0.1");
   await once(fixture, "listening");
   pageUrl = `http://outside.localhost:${fixture.address().port}/`;
 
@@ -50,10 +69,20 @@ test.afterAll(() => {
 
 test.describe("--strip on the command line", () => {
   test("takes a fixed bar and an overlay out of the capture", async () => {
-    const size = ["-w", "320", "--height", "200", "--quiet"];
-    expect(await colours(await cli(pageUrl, ...size))).toEqual(WHOLE_PAGE);
+    expect(await colours(await cli(pageUrl, ...SIZE))).toEqual(WHOLE_PAGE);
     // In front of the URL, a flag that took a value would swallow it
-    expect(await colours(await cli("--strip", pageUrl, ...size))).toEqual(CONTENT_ONLY);
+    expect(await colours(await cli("--strip", pageUrl, ...SIZE))).toEqual(CONTENT_ONLY);
+  });
+
+  test("works on a page with a strict Content-Security-Policy, like every option that adds CSS", async () => {
+    served = {
+      headers: { "Content-Security-Policy": "default-src 'none'; style-src 'nonce-fixture'" },
+      body: `<!doctype html><style nonce="fixture">
+        body { margin: 0 } div { height: 20px; background: #f00 } main { height: 100px; background: #0f0 }
+      </style><div class="intercom-launcher"></div><div class="cookie-banner"></div><div class="tooltip"></div><main></main>`,
+    };
+    const image = await cli(pageUrl, ...SIZE, "--strip", "--clean", "--full-page", "--reveal", "--max-width", "160");
+    expect(await count(image)).toEqual({ content: 160 * 100, furniture: 0 });
   });
 
   test("is listed in the help", async () => {
