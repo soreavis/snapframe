@@ -223,6 +223,10 @@ app.post("/api/pdf", captureLimit, async (req, res) => {
 
 // --- Startup ---
 
+function isPort(port) {
+  return Number.isInteger(port) && port > 0 && port <= 65535;
+}
+
 function askPort() {
   return new Promise((resolve) => {
     // Non-interactive stdin (CI, piped input) — skip the prompt
@@ -232,20 +236,24 @@ function askPort() {
     rl.question(`Port (default ${DEFAULT_PORT}): `, (answer) => {
       rl.close();
       const port = parseInt(answer, 10);
-      resolve(port > 0 && port <= 65535 ? port : DEFAULT_PORT);
+      resolve(isPort(port) ? port : DEFAULT_PORT);
     });
   });
 }
 
 async function start() {
-  const port = await askPort();
+  const port = process.env.PORT ? Number(process.env.PORT) : await askPort();
+  if (!isPort(port)) throw new Error(`Invalid port: ${process.env.PORT}. Must be 1-65535.`);
   app.listen(port, "127.0.0.1", () => {
     console.log(`.snapframe running at http://localhost:${port}`);
   });
 }
 
 if (require.main === module) {
-  start();
+  start().catch((err) => {
+    console.error(err.message);
+    process.exit(1);
+  });
 }
 
 module.exports = { app, start };

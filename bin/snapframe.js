@@ -80,7 +80,7 @@ OPTIONS
       --output-dir <dir>  Directory for --batch output (default: ./)
       --batch <list>      Comma-separated preset names for batch capture
       --pdf               Output pageless PDF instead of image
-      --quiet             Suppress progress output
+  -q, --quiet             Suppress progress output
       --json              Output JSON metadata to stdout (single mode)
   -h, --help              Show this help
 
@@ -151,7 +151,7 @@ function parseArgs(argv) {
       case "--pdf":                     args.pdf = true; break;
       case "--quiet": case "-q":        args.quiet = true; break;
       case "--json":                    args.json = true; break;
-      case "--port":                    args.port = Number(next()); break;
+      case "--port":                    args.port = next(); break;
       case "--help": case "-h": case "-?": args.help = true; break;
       default:
         if (a.startsWith("-")) {
@@ -200,9 +200,9 @@ async function cmdPresets() {
 }
 
 async function cmdServe(args) {
-  if (args.port) process.env.PORT = String(args.port);
-  // Delegate to server.js — it decides the port interactively or via env.
-  require("../server").start();
+  if (args.port !== null) process.env.PORT = String(args.port);
+  // Delegate to server.js — it takes the port from PORT or asks for it.
+  await require("../server").start().catch((err) => fail(err.message));
 }
 
 async function cmdSingle(url, args) {

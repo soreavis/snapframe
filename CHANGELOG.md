@@ -26,11 +26,13 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semant
 - Headless CLI (`snapframe`) for scripting and agentic tool usage — single capture, multi-viewport batch, PDF, and `serve` subcommand.
 - Built-in preset names for the CLI (`yt-thumb`, `linkedin-post`, `desktop`, `mobile`, etc.) matching the web UI's social presets.
 - `lib/capture.js` — transport-agnostic core shared by the HTTP server and CLI.
+- `PORT` sets the web UI's port and skips the prompt. `snapframe serve --port` uses it; a port outside 1-65535 stops with an error.
 - `--strip` flag (CLI) / `strip=true` query param (server) — aggressive chrome removal for clean content screenshots. Hides page `<header>` and `<nav>`, AccessiBe / UserWay / EqualWeb accessibility widgets, Intercom / Drift / Crisp / Tawk / HubSpot / Tidio / Zendesk / LiveChat / Facebook Messenger chat widgets, and floating back-to-top / CTA buttons. Composes with `--clean`.
 
 ### Changed
 - `server.js` refactored into a thin Express/SSE wrapper around `lib/capture.js`. API surface and frontend behavior are unchanged.
-- Port prompt on startup is skipped when stdin is non-interactive (CI / piped), defaulting to `3005`.
+- The web UI's default port is `3005` (was `3000`). It asks for a port on startup; when stdin is non-interactive (CI / piped) it skips the question and uses the default.
+- Node 20.9 or newer is required (was 18): sharp 0.35 dropped the older versions.
 
 ## [1.0.0] - 2026-03-15
 

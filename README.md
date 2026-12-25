@@ -3,7 +3,7 @@
 [![CI](https://github.com/soreavis/snapframe/actions/workflows/ci.yml/badge.svg)](https://github.com/soreavis/snapframe/actions/workflows/ci.yml)
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Node](https://img.shields.io/badge/node-%3E%3D18-green?logo=nodedotjs&logoColor=white)
+![Node](https://img.shields.io/badge/node-%3E%3D20.9-green?logo=nodedotjs&logoColor=white)
 
 **Capture any webpage in every viewport with one click.**
 
@@ -76,6 +76,9 @@ snapframe presets
 
 # Or run the web UI from the CLI
 snapframe serve
+
+# On another port (PORT=8080 npm start does the same)
+snapframe serve --port 8080
 ```
 
 Pipe binary output when no `-o` is given:
