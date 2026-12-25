@@ -137,12 +137,27 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <table style="border-collapse: collapse"><tr>
         <th class="green" style="position: sticky; top: 0; width: 320px; height: 40px; padding: 0"></th>
       </tr></table>`],
+    ["content in a grid keeps its column when the box beside it goes", 240 * 60, `
+      <style>body { display: grid; grid-template-columns: 80px 1fr } .red { padding: 5px; transition: all 5s }</style>
+      <nav class="red"></nav><main class="green" style="height: 40px"></main>
+      <aside class="red" style="position: sticky; top: 0"></aside><div class="green" style="height: 20px"></div>`],
   ]) {
     test(name, async () => {
       served = { body: `<!doctype html><style>body { margin: 0 } .green { background: #0f0 } .red { background: #f00 }</style>${body}` };
       expect(await count(await cli("--strip", pageUrl, ...SIZE))).toEqual({ content, furniture: 0 });
     });
   }
+
+  test("a header and a long side bar leave no empty space in a grid", async () => {
+    served = {
+      body: `<!doctype html><style>body { margin: 0; display: grid; grid-template-columns: 80px 1fr }</style>
+        <header style="grid-column: 1 / -1; min-height: 40px"></header>
+        <nav><div style="height: 900px"></div></nav><main style="height: 300px; background: #0f0"></main>`,
+    };
+    const image = await cli("--strip", "--full-page", pageUrl, ...SIZE);
+    expect(await count(image)).toEqual({ content: 240 * 300, furniture: 0 });
+    expect(await sharp(image).metadata()).toMatchObject({ width: 320, height: 300 });
+  });
 });
 
 test.describe("strip parameter of the web UI", () => {
