@@ -169,14 +169,23 @@ test.describe("strip parameter of the web UI", () => {
     ["screenshot", { width: "320", height: "200" }],
     ["batch", { presets: JSON.stringify([{ w: 320, h: 200 }]) }],
   ]) {
-    test(`/api/${route} strips on true and on nothing else`, async ({ request }) => {
+    test(`/api/${route} strips on true and on nothing else, and says which`, async ({ request }) => {
       const capture = async (strip) => {
         const res = await request.get(`${webUiUrl}/api/${route}`, { params: { url: pageUrl, strip, ...params } });
-        const [, image] = (await res.text()).match(/data:image\/png;base64,([^"]+)/);
-        return colours(Buffer.from(image, "base64"));
+        const { image, meta } = JSON.parse((await res.text()).match(/^data: (.*"image":.*)$/m)[1]);
+        return { ...(await colours(Buffer.from(image.split(",")[1], "base64"))), strip: meta.strip };
       };
-      expect(await capture("true")).toEqual(CONTENT_ONLY);
-      expect(await capture("yes")).toEqual(WHOLE_PAGE);
+      expect(await capture("true")).toEqual({ ...CONTENT_ONLY, strip: true });
+      expect(await capture("yes")).toEqual({ ...WHOLE_PAGE, strip: false });
     });
   }
+
+  test("/api/pdf says whether it stripped and cleaned", async ({ request }) => {
+    const capture = async (options) => {
+      const res = await request.post(`${webUiUrl}/api/pdf`, { data: { url: pageUrl, ...options } });
+      return (await res.json()).meta;
+    };
+    expect(await capture({ strip: true })).toMatchObject({ strip: true, clean: false });
+    expect(await capture({ strip: "yes", clean: true })).toMatchObject({ strip: false, clean: true });
+  });
 });
