@@ -14,6 +14,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semant
 
 ### Fixed
 
+- A captured page can no longer reach the internal network. Only the first URL was checked, so a redirect, a script, an image, a frame or a WebSocket could still connect to loopback, private and cloud metadata addresses. Every browser connection now passes the same check: a page that redirects to a blocked address fails with the blocked-network error, and a blocked sub-resource is left out of the capture. The check also covers IPv4-mapped and NAT64 IPv6 addresses, and every address a hostname resolves to instead of the first one. The browser connects directly, so a system-wide proxy is not used. When a site refuses the connection, the CLI and the web UI's image captures say "could not connect".
+
+- The web UI listens on `127.0.0.1` only. It listened on every network interface, so anyone on the same network could use it. Opening it from another device or through a published container port no longer works.
+
 - `npx playwright install chromium` no longer hangs on Node 26, the current LTS. Playwright 1.58.2's unzip stalls after the download on Node 26; 1.61.1 has the fix and also supports Ubuntu 26.04.
 
 - Help text lists `--output-dir` and the `--fullpage` alias, which the parser accepted but never documented. The README points at `--help` as the full flag list, so the omission made that claim false.

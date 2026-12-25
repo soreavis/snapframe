@@ -23,6 +23,11 @@ test.describe("Server", () => {
     expect(res.headers()["x-content-type-options"]).toBe("nosniff");
     expect(res.headers()["x-frame-options"]).toBe("DENY");
   });
+
+  test("listens on 127.0.0.1 only", async ({ request }) => {
+    // The IPv6 loopback address stands in for every other interface
+    await expect(request.get("http://[::1]:3005")).rejects.toThrow("connect E");
+  });
 });
 
 // --- SSRF protection ---

@@ -46,6 +46,8 @@ npm start                     # open http://localhost:3005
 npm link                      # then: snapframe https://example.com -o shot.png
 ```
 
+The web UI listens on `127.0.0.1` only, so another device or a published container port cannot reach it. Pages on localhost or a private network cannot be captured, from the web UI or the CLI, and a captured page cannot load anything from them.
+
 ## CLI Usage
 
 `.snapframe` also ships as a headless CLI — perfect for scripts, CI, and agentic tools (Claude Code, etc.) that need a screenshot on demand without opening a browser.

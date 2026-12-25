@@ -239,7 +239,7 @@ function askPort() {
 
 async function start() {
   const port = await askPort();
-  app.listen(port, () => {
+  app.listen(port, "127.0.0.1", () => {
     console.log(`.snapframe running at http://localhost:${port}`);
   });
 }
