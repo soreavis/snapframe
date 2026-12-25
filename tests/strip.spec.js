@@ -143,6 +143,8 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
     ["a header that starts below 200px stays, even when it moves up", 320 * 50, `
       <header class="red" style="height: 190px"></header>
       <div><header class="green" style="height: 50px; margin-top: 20px"></header></div>`],
+    ["a table of contents that sticks inside main stays when it starts below 200px", 320 * 50, `
+      <main><div id="here" style="height: 600px; margin-top: 600px"><nav class="green" style="position: sticky; top: 0; height: 50px"></nav></div></main>`],
     ["a fixed main stays, the side bar next to it goes", 240 * 200, `
       <aside class="red" style="position: fixed; inset: 0 auto 0 0; width: 80px"></aside>
       <main class="green" style="position: fixed; inset: 0 0 0 80px"></main>`],
@@ -191,7 +193,8 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
   ]) {
     test(name, async () => {
       served = { body: `<!doctype html><style>body { margin: 0 } .green { background: #0f0 } .red { background: #f00 }</style>${body}` };
-      expect(await count(await cli("--strip", pageUrl, ...SIZE))).toEqual({ content, furniture: 0 });
+      // A page that has the id is captured scrolled down to it
+      expect(await count(await cli("--strip", `${pageUrl}#here`, ...SIZE))).toEqual({ content, furniture: 0 });
     });
   }
 
