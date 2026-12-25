@@ -104,6 +104,27 @@ test.describe("--strip on the command line", () => {
   });
 });
 
+test.describe("what --strip keeps, in green, and takes out, in red", () => {
+  for (const [name, content, body] of [
+    ["the header of an article stays, the header of the site goes", 320 * 50, `
+      <header class="red" style="height: 40px"></header>
+      <main>
+        <article><header class="green" style="height: 50px"></header></article>
+      </main>`],
+    ["a site header inside main goes when it is sticky or has the banner role", 320 * 50, `
+      <main>
+        <header class="red" style="position: sticky; top: 0; height: 40px"></header>
+        <header class="red" role="banner" style="height: 40px"></header>
+        <div class="green" style="height: 50px"></div>
+      </main>`],
+  ]) {
+    test(name, async () => {
+      served = { body: `<!doctype html><style>body { margin: 0 } .green { background: #0f0 } .red { background: #f00 }</style>${body}` };
+      expect(await count(await cli("--strip", pageUrl, ...SIZE))).toEqual({ content, furniture: 0 });
+    });
+  }
+});
+
 test.describe("strip parameter of the web UI", () => {
   for (const [route, params] of [
     ["screenshot", { width: "320", height: "200" }],
