@@ -30,7 +30,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semant
 - Headless CLI (`snapframe`) for scripting and agentic tool usage — single capture, multi-viewport batch, PDF, and `serve` subcommand.
 - Built-in preset names for the CLI (`yt-thumb`, `linkedin-post`, `desktop`, `mobile`, etc.) matching the web UI's social presets.
 - `lib/capture.js` — transport-agnostic core shared by the HTTP server and CLI.
-- `--strip` flag (CLI) / `strip=true` query param (server) — aggressive chrome removal for clean content screenshots. Hides page `<header>` and `<nav>`, AccessiBe / UserWay / EqualWeb accessibility widgets, Intercom / Drift / Crisp / Tawk / HubSpot / Tidio / Zendesk / LiveChat / Facebook Messenger chat widgets, and floating back-to-top / CTA buttons. Composes with `--clean`.
+- `--strip` flag (CLI) / `strip=true` query param of `/api/screenshot` and `/api/batch` / `strip` JSON field of `/api/pdf` — aggressive chrome removal for clean content screenshots. Hides page `<header>` and `<nav>`, AccessiBe / UserWay / EqualWeb accessibility widgets, Intercom / Drift / Crisp / Tawk / HubSpot / Tidio / Zendesk / LiveChat / Facebook Messenger chat widgets, floating back-to-top / CTA buttons, and any other fixed or sticky element that neither covers most of the screen nor belongs to the main content. Composes with `--clean`. The web UI page has no switch for it.
 
 ### Changed
 - `server.js` refactored into a thin Express/SSE wrapper around `lib/capture.js`. API surface and frontend behavior are unchanged.

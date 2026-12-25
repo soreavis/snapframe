@@ -23,7 +23,7 @@ Stop resizing your browser manually. Paste a URL, pick your viewports, and get p
 - **PDF export** — full-page pageless PDF with a single click
 - **Batch mode** — capture multiple viewports at once
 - **Cookie cleanup** — auto-dismiss consent banners
-- **Chrome strip** — remove page header/nav, accessibility widgets, chat bubbles, floating CTAs for content-only captures
+- **Chrome strip** — remove page header/nav, accessibility widgets, chat bubbles, and other fixed or sticky elements for content-only captures (CLI and API only)
 - **Animation reveal** — force-show scroll-triggered hidden elements
 - **Live preview** — tabbed results with sticky toolbar
 - **Headless CLI** — scriptable `snapframe` command for CI and agentic tools
@@ -77,6 +77,8 @@ snapframe presets
 # Or run the web UI from the CLI
 snapframe serve
 ```
+
+`--strip` takes out the page header and navigation, known widgets, and every other fixed or sticky element. It keeps an element that covers most of the screen, a fixed `<main>` or the box around it, and sticky blocks inside `<main>`, an article or a table. An article's own header stays too.
 
 Pipe binary output when no `-o` is given:
 

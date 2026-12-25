@@ -72,7 +72,7 @@ OPTIONS
   -p, --preset <name>     Use a built-in preset (see \`snapframe presets\`)
       --full-page         Capture the full scrollable page (alias: --fullpage)
       --clean             Auto-dismiss cookie banners / hide overlays
-      --strip             Aggressive hide: page header/nav, a11y widgets, chat bubbles, floating CTAs
+      --strip             Aggressive hide: page header/nav, a11y widgets, chat bubbles, other fixed or sticky elements
       --reveal            Force-show scroll-triggered hidden elements
       --crop              Crop to exact viewport (for social presets)
       --max-width <px>    Constrain body max-width during capture
