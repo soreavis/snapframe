@@ -21,6 +21,7 @@ const ADDRESSES = {
   "link-local.localhost": ["fe90::1"],
   "azure.localhost": ["168.63.129.16"],
   "second.localhost": ["203.0.113.10", "10.0.0.1"],
+  "unreachable.localhost": ["224.0.0.1", "255.255.255.255"], // the system refuses both at once
 };
 
 const PAGES = {
@@ -149,6 +150,11 @@ test.describe("SSRF protection after the first URL", () => {
       expect(buffer.length).toBeGreaterThan(0);
     });
   }
+
+  test("captures a page with an image on an unreachable host", async () => {
+    const { buffer } = await capture.captureOne({ url: `${outsideUrl}/image?host=unreachable.localhost` });
+    expect(buffer.length).toBeGreaterThan(0);
+  });
 
   test("reports an outside host that refuses the connection", async () => {
     const closed = http.createServer();
