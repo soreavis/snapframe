@@ -141,6 +141,10 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <style>body { display: grid; grid-template-columns: 80px 1fr } .red { padding: 5px; transition: all 5s }</style>
       <nav class="red"></nav><main class="green" style="height: 40px"></main>
       <aside class="red" style="position: sticky; top: 0"></aside><div class="green" style="height: 20px"></div>`],
+    ["a page stays when its own class names a widget, the widget goes", 320 * 50, `
+      <html class="has-scroll-top"><body class="has-back-to-top">
+      <a class="red back-to-top" style="display: block; height: 20px"></a>
+      <div class="green" style="height: 50px"></div>`],
   ]) {
     test(name, async () => {
       served = { body: `<!doctype html><style>body { margin: 0 } .green { background: #0f0 } .red { background: #f00 }</style>${body}` };
