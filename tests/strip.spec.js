@@ -214,7 +214,7 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
     served = {
       body: `<!doctype html><style>body { margin: 0; display: grid; grid-template-columns: 80px 1fr }</style>
         <header style="grid-column: 1 / -1; height: 40px; min-height: 20px; margin: 5px; border: 5px solid; padding: 5px; transition: all 5s"></header>
-        <nav><div style="height: 900px"></div></nav><main style="height: 300px; background: #0f0"></main>`,
+        <nav><div style="height: 900px"></div><div style="position: absolute; top: 0; height: 900px">menu</div></nav><main style="height: 300px; background: #0f0"></main>`,
     };
     const image = await cli("--strip", "--full-page", pageUrl, ...SIZE);
     expect(await count(image)).toEqual({ content: 240 * 300, furniture: 0 });
