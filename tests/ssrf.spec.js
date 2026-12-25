@@ -7,10 +7,12 @@ const net = require("net");
 const { promisify } = require("util");
 
 // Everything stays on loopback: the names below resolve to these addresses in this
-// process, and a connection to outside.localhost ends at a local server.
+// process, and a connection to outside.localhost or slow.localhost ends at a local server.
 const OUTSIDE = "outside.localhost";
+const SLOW = "slow.localhost"; // resolves when a test calls answerSlow()
 const ADDRESSES = {
   [OUTSIDE]: ["203.0.113.10"],
+  [SLOW]: ["203.0.113.10"],
   "outside-ipv6.localhost": ["2001:db8::1"],
   "internal.localhost": ["127.0.0.1"],
   "localhost.": ["127.0.0.1"],
@@ -28,6 +30,7 @@ const PAGES = {
   "/refresh": (target) => `<meta http-equiv="refresh" content="0;url=${target}">`,
   "/script": (target) => `<script>location.href = "${target}"</script>`,
   "/late": (target) => `<script>setTimeout(() => { location.href = "${target}" }, 800)</script>`,
+  "/late-image": (target) => `<script>setTimeout(() => { new Image().src = "${target}" }, 800)</script>`,
   "/image": (target) => `<img src="${target}">`,
   "/frame": (target) => `<iframe src="${target}"></iframe>`,
   "/fetch": (target) => `<script>fetch("${target}").catch(() => {})</script>`,
@@ -40,7 +43,7 @@ const PAGES = {
 };
 
 const { connect } = net;
-let capture, outside, internal, internalUdp, outsideUrl, internalPort, internalConnections;
+let capture, outside, internal, internalUdp, outsideUrl, internalPort, internalConnections, answerSlow;
 
 function listen(server) {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server.address().port)));
@@ -50,11 +53,12 @@ test.beforeAll(async () => {
   const lookup = promisify(dns.lookup);
   dns.lookup[promisify.custom] = async (hostname, options) => {
     if (!ADDRESSES[hostname]) return lookup(hostname, options);
+    if (hostname === SLOW) await new Promise((resolve) => { answerSlow = resolve; });
     const entries = ADDRESSES[hostname].map((address) => ({ address, family: net.isIP(address) }));
     return options?.all ? entries : entries[0];
   };
   net.connect = (options, ...rest) =>
-    connect(options.host === OUTSIDE ? { host: "127.0.0.1", port: options.port } : options, ...rest);
+    connect([OUTSIDE, SLOW].includes(options.host) ? { host: "127.0.0.1", port: options.port } : options, ...rest);
 
   delete require.cache[require.resolve("../lib/capture")];
   capture = require("../lib/capture");
@@ -154,6 +158,13 @@ test.describe("SSRF protection after the first URL", () => {
   test("captures a page with an image on an unreachable host", async () => {
     const { buffer } = await capture.captureOne({ url: `${outsideUrl}/image?host=unreachable.localhost` });
     expect(buffer.length).toBeGreaterThan(0);
+  });
+
+  test("does not connect to a host that resolves after the capture", async () => {
+    await capture.captureOne({ url: `${outsideUrl}/late-image?host=${SLOW}`, delay: 1500 });
+    answerSlow();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(internalConnections).toBe(0);
   });
 
   test("reports an outside host that refuses the connection", async () => {
