@@ -190,6 +190,9 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <div class="green" style="height: 50px"></div>`],
     ["an overlay that covers the screen stays", 320 * 200, `
       <div class="green" style="position: fixed; inset: 0"></div>`],
+    ["a sticky form with a field named style goes", 320 * 50, `
+      <form class="red" style="position: sticky; top: 0; height: 20px"><input type="hidden" name="style"></form>
+      <div class="green" style="height: 50px"></div>`],
     ["an SVG that covers the screen stays", 320 * 200, `
       <svg class="green" style="position: fixed; inset: 0; width: 100%; height: 100%"></svg>`],
   ]) {
