@@ -129,7 +129,8 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <section><header class="green" style="height: 20px"></header></section>
       <main><header class="green" style="height: 20px"></header></main>
       <div role="main"><header class="green" style="height: 20px"></header></div>`],
-    ["navigation and boxes with the role of a header go", 320 * 50, `
+    ["navigation and boxes with the role of a header go, also when the page's CSS insists on them", 320 * 50, `
+      <style>nav { display: flex !important }</style>
       <nav class="red" style="height: 20px"></nav>
       <div class="red" role="banner" style="height: 20px"></div>
       <div class="red" role="navigation" style="height: 20px"></div>
@@ -141,10 +142,15 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
         <div class="green" style="height: 50px"></div>
       </main>`],
     ["a header that starts below 200px stays, even when it moves up", 320 * 50, `
-      <header class="red" style="height: 190px"></header>
+      <header class="red" style="height: 180px"></header><nav class="red" style="height: 10px"></nav>
       <div><header class="green" style="height: 50px; margin-top: 20px"></header></div>`],
-    ["a table of contents that sticks inside main stays when it starts below 200px", 320 * 50, `
-      <main><div id="here" style="height: 600px; margin-top: 600px"><nav class="green" style="position: sticky; top: 0; height: 50px"></nav></div></main>`],
+    ["headers and navigation further down stay, also when they stick inside main", 320 * 150, `
+      <div style="height: 600px"></div>
+      <header id="here" class="green" style="height: 50px"></header>
+      <main style="height: 600px">
+        <nav class="green" style="position: sticky; top: 0; height: 50px"></nav>
+        <section><header class="green" style="position: sticky; top: 0; height: 50px"></header></section>
+      </main>`],
     ["a fixed main stays, the side bar next to it goes", 240 * 200, `
       <aside class="red" style="position: fixed; inset: 0 auto 0 0; width: 80px"></aside>
       <main class="green" style="position: fixed; inset: 0 0 0 80px"></main>`],
@@ -188,8 +194,17 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
         <div style="height: 20px; background: #f00"></div>
       </template></access-widget-ui>
       <div class="green" style="height: 50px"></div>`],
-    ["an overlay that covers the screen stays", 320 * 200, `
-      <div class="green" style="position: fixed; inset: 0"></div>`],
+    ["every widget the CHANGELOG names goes", 320 * 50, `
+      <style>.named * { display: block; height: 5px; background: #f00 }</style>
+      <div class="named">
+        <userway-widget></userway-widget><i id="userwayAccessibilityIcon"></i><i class="acsb-trigger"></i><i id="INDMenu"></i>
+        <i class="intercom-launcher"></i><i id="drift-widget"></i><i class="crisp-client"></i><i id="tawkchat-container"></i>
+        <i id="hubspot-messages-iframe-container"></i><i id="tidio-chat"></i><i class="zEWidget-launcher"></i>
+        <i id="chat-widget-container"></i><i class="fb_dialog"></i><i class="back-to-top"></i><i class="scroll-top"></i>
+      </div>
+      <div class="green" style="height: 50px"></div>`],
+    ["an overlay that covers most of the screen stays", 288 * 140, `
+      <div class="green" style="position: fixed; width: 288px; height: 140px"></div>`],
     ["a sticky form with a field named style goes", 320 * 50, `
       <form class="red" style="position: sticky; top: 0; height: 20px"><input type="hidden" name="style"></form>
       <div class="green" style="height: 50px"></div>`],
