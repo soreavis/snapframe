@@ -78,7 +78,7 @@ snapframe presets
 snapframe serve
 ```
 
-`--strip` takes out the page header and navigation, known widgets, and every other fixed or sticky element. It keeps an element that covers most of the screen, a fixed `<main>` or the box around it, and sticky blocks inside `<main>`, an article or a table. An article's own header stays too.
+`--strip` takes out the page header and navigation, known widgets, and every other fixed or sticky element. It keeps an element that covers most of the screen, a fixed `<main>` or the box around it, and sticky blocks inside `<main>`, an article or a table. An article's own header stays too. It does not reach into iframes and shadow roots, and a widget whose script puts it back stays in the capture.
 
 Pipe binary output when no `-o` is given:
 
