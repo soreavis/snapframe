@@ -2,6 +2,7 @@
 const { test, expect } = require("@playwright/test");
 const { execFile, spawn } = require("child_process");
 const { once } = require("events");
+const fs = require("fs");
 const http = require("http");
 const path = require("path");
 const sharp = require("sharp");
@@ -20,6 +21,10 @@ const WHOLE_PAGE = { bar: "ff0000", overlay: "0000ff", content: "00ff00" };
 const CONTENT_ONLY = { bar: "00ff00", overlay: "00ff00", content: "00ff00" };
 
 const SIZE = ["-w", "320", "--height", "200", "--quiet"];
+
+// A PDF of it is 1001px high, and 901px without the header: one is added to the page's height
+const LONG_PAGE = `<body style="margin: 0"><header style="height: 100px"></header><main style="height: 900px"></main></body>`;
+const pdfHeight = (pdf) => Math.round(pdf.toString("latin1").match(/\/MediaBox\s*\[0 0 \S+ ([\d.]+)/)[1] / 0.75);
 
 let fixture, webUi, pageUrl, webUiUrl;
 let served; // what the fixture server answers: { body, headers }
@@ -74,6 +79,17 @@ test.describe("--strip on the command line", () => {
     expect(await colours(await cli("--strip", pageUrl, ...SIZE))).toEqual(CONTENT_ONLY);
   });
 
+  test("works with --batch and --pdf", async () => {
+    const dir = test.info().outputPath();
+    const file = (await cli("--strip", pageUrl, "--batch", "mobile-small", "--output-dir", dir, "--quiet")).toString().trim();
+    expect(await count(file)).toEqual({ content: 360 * 640, furniture: 0 });
+
+    served = { body: LONG_PAGE };
+    const pdf = path.join(dir, "page.pdf");
+    await cli("--strip", pageUrl, "--pdf", "--quiet", "-o", pdf);
+    expect(pdfHeight(fs.readFileSync(pdf))).toBe(901);
+  });
+
   test("works on a page with a strict Content-Security-Policy, like every option that adds CSS", async () => {
     served = {
       headers: { "Content-Security-Policy": "default-src 'none'; style-src 'nonce-fixture'" },
@@ -106,11 +122,17 @@ test.describe("--strip on the command line", () => {
 
 test.describe("what --strip keeps, in green, and takes out, in red", () => {
   for (const [name, content, body] of [
-    ["the header of an article stays, the header of the site goes", 320 * 50, `
+    ["the header of an article or another block stays, the header of the site goes", 320 * 80, `
       <header class="red" style="height: 40px"></header>
-      <main>
-        <article><header class="green" style="height: 50px"></header></article>
-      </main>`],
+      <article><header class="green" style="height: 20px"></header></article>
+      <aside><header class="green" style="height: 20px"></header></aside>
+      <section><header class="green" style="height: 20px"></header></section>
+      <main><header class="green" style="height: 20px"></header></main>`],
+    ["navigation and boxes with the role of a header go", 320 * 50, `
+      <nav class="red" style="height: 20px"></nav>
+      <div class="red" role="banner" style="height: 20px"></div>
+      <div class="red" role="navigation" style="height: 20px"></div>
+      <div class="green" style="height: 50px"></div>`],
     ["a site header inside main goes when it is sticky or has the banner role", 320 * 50, `
       <main>
         <header class="red" style="position: sticky; top: 0; height: 40px"></header>
@@ -139,12 +161,20 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       </tr></table>`],
     ["content in a grid keeps its column when the box beside it goes", 240 * 60, `
       <style>body { display: grid; grid-template-columns: 80px 1fr } .red { padding: 5px; transition: all 5s }</style>
-      <nav class="red"></nav><main class="green" style="height: 40px"></main>
+      <nav class="red"><i class="red" style="position: absolute">menu</i></nav><main class="green" style="height: 40px"></main>
       <aside class="red" style="position: sticky; top: 0"></aside><div class="green" style="height: 20px"></div>`],
     ["a page stays when its own class names a widget, the widget goes", 320 * 50, `
       <html class="has-scroll-top"><body class="has-back-to-top">
       <a class="red back-to-top" style="display: block; height: 20px"></a>
       <div class="green" style="height: 50px"></div>`],
+    ["a widget that forces itself visible goes", 320 * 50, `
+      <access-widget-ui><template shadowrootmode="open">
+        <style>:host { display: block !important; visibility: visible !important; opacity: 1 !important }</style>
+        <div style="height: 20px; background: #f00"></div>
+      </template></access-widget-ui>
+      <div class="green" style="height: 50px"></div>`],
+    ["an overlay that covers the screen stays", 320 * 200, `
+      <div class="green" style="position: fixed; inset: 0"></div>`],
   ]) {
     test(name, async () => {
       served = { body: `<!doctype html><style>body { margin: 0 } .green { background: #0f0 } .red { background: #f00 }</style>${body}` };
@@ -152,10 +182,20 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
     });
   }
 
+  test("a widget that appears on scrolling goes", async () => {
+    served = {
+      body: `<body style="margin: 0"><main style="height: 300px; background: #0f0"></main><script>
+        addEventListener("scroll", () => document.body.insertAdjacentHTML("beforeend",
+          '<div style="position: fixed; right: 0; bottom: 0; width: 40px; height: 40px; background: #f00"></div>'), { once: true });
+      </script></body>`,
+    };
+    expect(await count(await cli("--strip", "--full-page", pageUrl, ...SIZE))).toEqual({ content: 320 * 300, furniture: 0 });
+  });
+
   test("a header and a long side bar leave no empty space in a grid", async () => {
     served = {
       body: `<!doctype html><style>body { margin: 0; display: grid; grid-template-columns: 80px 1fr }</style>
-        <header style="grid-column: 1 / -1; min-height: 40px"></header>
+        <header style="grid-column: 1 / -1; height: 40px; min-height: 20px; margin: 5px; border: 5px solid; padding: 5px; transition: all 5s"></header>
         <nav><div style="height: 900px"></div></nav><main style="height: 300px; background: #0f0"></main>`,
     };
     const image = await cli("--strip", "--full-page", pageUrl, ...SIZE);
@@ -180,12 +220,14 @@ test.describe("strip parameter of the web UI", () => {
     });
   }
 
-  test("/api/pdf says whether it stripped and cleaned", async ({ request }) => {
+  test("/api/pdf strips on true and on nothing else, and says which", async ({ request }) => {
+    served = { body: LONG_PAGE };
     const capture = async (options) => {
       const res = await request.post(`${webUiUrl}/api/pdf`, { data: { url: pageUrl, ...options } });
-      return (await res.json()).meta;
+      const { pdf, meta } = await res.json();
+      return { ...meta, height: pdfHeight(Buffer.from(pdf.split(",")[1], "base64")) };
     };
-    expect(await capture({ strip: true })).toMatchObject({ strip: true, clean: false });
-    expect(await capture({ strip: "yes", clean: true })).toMatchObject({ strip: false, clean: true });
+    expect(await capture({ strip: true })).toMatchObject({ strip: true, clean: false, height: 901 });
+    expect(await capture({ strip: "yes", clean: true })).toMatchObject({ strip: false, clean: true, height: 1001 });
   });
 });

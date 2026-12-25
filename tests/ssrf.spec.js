@@ -30,6 +30,10 @@ const PAGES = {
   "/refresh": (target) => `<meta http-equiv="refresh" content="0;url=${target}">`,
   "/script": (target) => `<script>location.href = "${target}"</script>`,
   "/late": (target) => `<script>setTimeout(() => { location.href = "${target}" }, 800)</script>`,
+  "/stripped": (target) => `<header>Site</header><script>
+    new MutationObserver(() => { location.href = "${target}" })
+      .observe(document.querySelector("header"), { attributes: true });
+  </script>`,
   "/late-image": (target) => `<script>setTimeout(() => { new Image().src = "${target}" }, 800)</script>`,
   "/image": (target) => `<img src="${target}">`,
   "/frame": (target) => `<iframe src="${target}"></iframe>`,
@@ -139,6 +143,12 @@ test.describe("SSRF protection after the first URL", () => {
       expect(error.message).toContain("private/internal");
     });
   }
+
+  test("blocks a navigation that --strip sets off", async () => {
+    const error = await capture.captureOne({ url: `${outsideUrl}/stripped?host=127.0.0.1`, strip: true }).catch((err) => err);
+    expect(internalConnections).toBe(0);
+    expect(error.code).toBe("INVALID_URL");
+  });
 
   test("blocks a redirect in batch and PDF captures", async () => {
     const url = `${outsideUrl}/302?host=127.0.0.1`;
