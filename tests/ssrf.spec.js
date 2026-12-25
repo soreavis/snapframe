@@ -155,6 +155,7 @@ test.describe("SSRF protection after the first URL", () => {
     const port = await listen(closed);
     await new Promise((resolve) => closed.close(resolve));
     const error = await capture.captureOne({ url: `http://${OUTSIDE}:${port}/` }).catch((err) => err);
+    expect(error.message).toBe("Could not connect to host");
     expect(capture.safeError("Screenshot failed", error)).toBe("Screenshot failed: could not connect");
   });
 });
