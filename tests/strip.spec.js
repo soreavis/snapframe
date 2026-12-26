@@ -90,6 +90,21 @@ test.describe("--strip on the command line", () => {
     expect(pdfHeight(fs.readFileSync(pdf))).toBe(901);
   });
 
+  test("takes a header that only shows in print out of a PDF", async () => {
+    served = {
+      body: `<style>body { margin: 0 } header { display: none; height: 100px } main { height: 900px } @media print { header { display: block } }</style>
+        <header></header><main></main>`,
+    };
+    // The page is as high as main, so a header above it takes a second one
+    const pages = async (...args) => {
+      const pdf = test.info().outputPath("page.pdf");
+      await cli(pageUrl, "--pdf", "--quiet", "-o", pdf, ...args);
+      return fs.readFileSync(pdf, "latin1").match(/\/MediaBox/g).length;
+    };
+    expect(await pages()).toBe(2);
+    expect(await pages("--strip")).toBe(1);
+  });
+
   test("works on a page with a strict Content-Security-Policy, like every option that adds CSS", async () => {
     served = {
       headers: { "Content-Security-Policy": "default-src 'none'; style-src 'nonce-fixture'" },
