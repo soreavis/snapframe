@@ -144,6 +144,9 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
     ["a header that starts below 200px stays, even when it moves up", 320 * 50, `
       <header class="red" style="height: 180px"></header><nav class="red" style="height: 10px"></nav>
       <div><header class="green" style="height: 50px; margin-top: 20px"></header></div>`],
+    ["navigation without a box of its own further down stays", 320 * 200, `
+      <div class="green" style="height: 150px"></div>
+      <footer><nav style="display: contents"><div class="green" style="height: 50px"></div></nav></footer>`],
     ["headers and navigation further down stay, also when they stick inside main", 320 * 150, `
       <div style="height: 600px"></div>
       <header id="here" class="green" style="height: 50px"></header>
