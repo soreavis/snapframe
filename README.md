@@ -23,7 +23,7 @@ Stop resizing your browser manually. Paste a URL, pick your viewports, and get p
 - **PDF export** — full-page pageless PDF with a single click
 - **Batch mode** — capture multiple viewports at once
 - **Cookie cleanup** — auto-dismiss consent banners
-- **Chrome strip** — remove page header/nav, accessibility widgets, chat bubbles, floating CTAs for content-only captures
+- **Chrome strip** — remove page header/nav, accessibility widgets, chat bubbles, and other fixed or sticky elements for content-only captures (CLI and API only)
 - **Animation reveal** — force-show scroll-triggered hidden elements
 - **Live preview** — tabbed results with sticky toolbar
 - **Headless CLI** — scriptable `snapframe` command for CI and agentic tools
@@ -80,6 +80,10 @@ snapframe serve
 # On another port (PORT=8080 npm start does the same)
 snapframe serve --port 8080
 ```
+
+`--strip` takes out a header or navigation that starts in the first 200px of the page, known widgets, and other fixed or sticky elements. The header of an article, section, aside or `<main>` goes only when it is fixed, sticky there or marked `role="banner"`. The other fixed and sticky elements stay when they cover at least 60% of the screen, are or hold `<main>`, or stick inside `<main>`, an article or a table. `role="main"` counts as `<main>`. In a grid, an element that goes can leave its empty column, row or gap behind.
+
+A page without `<main>` can lose content: a box with a class like `scroll-top-enabled` counts as a back-to-top button and goes with everything in it. On a page that scrolls inside a box and is opened at an anchor, a header or navigation from further down can count as one at the top and go, too. `--strip` does not reach into iframes and shadow roots, a header or navigation with `display: contents` is not recognised as one, and a widget whose script puts it back stays in the capture. So does a closed sheet inside a box with a CSS `transform` when it is at least 60% as large as the screen.
 
 Pipe binary output when no `-o` is given:
 
