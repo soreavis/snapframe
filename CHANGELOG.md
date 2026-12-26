@@ -22,6 +22,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semant
 
 - The web UI listens on `127.0.0.1` only. It listened on every network interface, so anyone on the same network could use it. Opening it from another device or through a published container port no longer works.
 
+- `snapframe serve` and `node server.js` stop with an error when the port is already in use. They printed the "running at" line and exited with code 0. `--port` without a value is refused too.
+
 - `npx playwright install chromium` no longer hangs on Node 26, the current LTS. Playwright 1.58.2's unzip stalls after the download on Node 26; 1.61.1 has the fix and also supports Ubuntu 26.04.
 
 - Help text lists `--output-dir` and the `--fullpage` alias, which the parser accepted but never documented. The README points at `--help` as the full flag list, so the omission made that claim false.
@@ -30,11 +32,13 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semant
 - Headless CLI (`snapframe`) for scripting and agentic tool usage — single capture, multi-viewport batch, PDF, and `serve` subcommand.
 - Built-in preset names for the CLI (`yt-thumb`, `linkedin-post`, `desktop`, `mobile`, etc.) matching the web UI's social presets.
 - `lib/capture.js` — transport-agnostic core shared by the HTTP server and CLI.
+- `PORT` sets the web UI's port and skips the prompt. `snapframe serve --port` uses it; a port outside 1-65535 stops with an error.
 - `--strip` flag (CLI) / `strip=true` query param of `/api/screenshot` and `/api/batch` / `strip` JSON field of `/api/pdf` — aggressive chrome removal for clean content screenshots. Hides a `<header>` or `<nav>` that starts in the first 200px of the page (but not the plain header of an article, section, aside or `<main>`), AccessiBe / UserWay / EqualWeb accessibility widgets, Intercom / Drift / Crisp / Tawk / HubSpot / Tidio / Zendesk / LiveChat / Facebook Messenger chat widgets, floating back-to-top / CTA buttons, and any other fixed or sticky element, except one that covers at least 60% of the screen, the main content itself, and what sticks inside it, an article or a table. Composes with `--clean`. A capture's metadata, in the API and with `--json` for a single capture or a PDF, says whether it ran, and for a PDF now also whether `clean` did. The web UI page has no switch for it and labels every result `strip: false`.
 
 ### Changed
 - `server.js` refactored into a thin Express/SSE wrapper around `lib/capture.js`. API surface and frontend behavior are unchanged.
-- Port prompt on startup is skipped when stdin is non-interactive (CI / piped), defaulting to `3005`.
+- The web UI's default port is `3005` (was `3000`). It asks for a port on startup; when stdin is non-interactive (CI / piped) it skips the question and uses the default.
+- Node 20.9 or newer is required (was 18): sharp 0.35 dropped the older versions.
 
 ## [1.0.0] - 2026-03-15
 
