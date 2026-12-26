@@ -148,6 +148,7 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <div class="green" style="height: 150px"></div>
       <footer><nav style="display: contents"><div class="green" style="height: 50px"></div></nav></footer>`],
     ["headers and navigation further down stay, also when they stick inside main", 320 * 150, `
+      <style>html { scroll-behavior: smooth }</style>
       <div style="height: 600px"></div>
       <header id="here" class="green" style="height: 50px"></header>
       <main style="height: 600px">
