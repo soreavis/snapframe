@@ -68,7 +68,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(() => {
-  webUi.kill();
+  webUi.kill("SIGKILL"); // SIGTERM does not end it during a capture
   fixture.close();
 });
 
