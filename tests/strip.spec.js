@@ -234,6 +234,10 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
     ["a sticky form with a field named style goes", 320 * 50, `
       <form class="red" style="position: sticky; top: 0; height: 20px"><input type="hidden" name="style"></form>
       <div class="green" style="height: 50px"></div>`],
+    ["sticky forms with a field named matches or closest go", 320 * 50, `
+      <form class="red" role="navigation" style="position: sticky; top: 0; height: 20px"><input type="hidden" name="matches"></form>
+      <form class="red" style="position: sticky; top: 0; height: 20px"><input type="hidden" name="closest"></form>
+      <div class="green" style="height: 50px"></div>`],
     ["an SVG that covers the screen stays", 320 * 200, `
       <svg class="green" style="position: fixed; inset: 0; width: 100%; height: 100%"></svg>`],
   ]) {
