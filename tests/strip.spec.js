@@ -187,6 +187,11 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <style>body { display: grid }</style>
       <main class="green" style="height: 200px"></main><dialog class="red">news</dialog>
       <script>document.querySelector("dialog").showModal()</script>`],
+    ["a bar, navigation and a widget that fade out when they are hidden go at once", 320 * 200, `
+      <style>.red { height: 20px; transition: all 5s allow-discrete }</style>
+      <div class="red" style="position: fixed; bottom: 0; width: 100%"></div>
+      <nav class="red"></nav><div class="red intercom-launcher"></div>
+      <div class="green" style="height: 200px"></div>`],
     ["a page stays when its own class names a widget, the widget goes", 320 * 50, `
       <html class="has-scroll-top"><body class="has-back-to-top">
       <a class="red back-to-top" style="display: block; height: 20px"></a>
