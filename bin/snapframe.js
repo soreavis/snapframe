@@ -200,7 +200,10 @@ async function cmdPresets() {
 }
 
 async function cmdServe(args) {
-  if (args.port !== null) process.env.PORT = String(args.port);
+  if (args.port !== null) {
+    if (!args.port) fail("--port needs a value");
+    process.env.PORT = args.port;
+  }
   // Delegate to server.js — it takes the port from PORT or asks for it.
   await require("../server").start().catch((err) => fail(err.message));
 }

@@ -244,8 +244,13 @@ function askPort() {
 async function start() {
   const port = process.env.PORT ? Number(process.env.PORT) : await askPort();
   if (!isPort(port)) throw new Error(`Invalid port: ${process.env.PORT}. Must be 1-65535.`);
-  app.listen(port, "127.0.0.1", () => {
-    console.log(`.snapframe running at http://localhost:${port}`);
+  await new Promise((resolve, reject) => {
+    // Express passes a listen error (port in use, no permission) to this callback
+    app.listen(port, "127.0.0.1", (err) => {
+      if (err) return reject(err);
+      console.log(`.snapframe running at http://localhost:${port}`);
+      resolve();
+    });
   });
 }
 
