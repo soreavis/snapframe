@@ -10,6 +10,7 @@ module.exports = defineConfig({
   },
   webServer: {
     command: "node server.js",
+    env: { PORT: "3005" },
     port: 3005,
     reuseExistingServer: true,
     timeout: 10_000,

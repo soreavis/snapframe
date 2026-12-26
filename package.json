@@ -31,6 +31,9 @@
   "author": "Julian Soreavis",
   "license": "MIT",
   "type": "commonjs",
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "dependencies": {
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.3",
