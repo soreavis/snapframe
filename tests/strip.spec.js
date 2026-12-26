@@ -183,6 +183,9 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <style>body { display: grid; grid-template-columns: 80px 1fr } .red { padding: 5px; transition: all 5s }</style>
       <nav class="red"><i class="red" style="position: absolute">menu</i></nav><main class="green" style="height: 40px"></main>
       <aside class="red" style="position: sticky; top: 0"></aside><div class="green" style="height: 20px"></div>`],
+    ["content in a grid keeps its column when the navigation beside it has a wrapper without a box", 240 * 40, `
+      <style>body { display: grid; grid-template-columns: 80px 1fr } div { display: contents }</style>
+      <div><div><nav class="red" style="height: 40px"></nav></div></div><main class="green" style="height: 40px"></main>`],
     ["a modal dialog in a grid goes together with its backdrop", 320 * 200, `
       <style>body { display: grid }</style>
       <main class="green" style="height: 200px"></main><dialog class="red">news</dialog>
