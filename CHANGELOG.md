@@ -18,6 +18,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semant
 
 - The web UI listens on `127.0.0.1` only. It listened on every network interface, so anyone on the same network could use it. Opening it from another device or through a published container port no longer works.
 
+- `snapframe serve` and `node server.js` stop with an error when the port is already in use. They printed the "running at" line and exited with code 0. `--port` without a value is refused too.
+
 - `npx playwright install chromium` no longer hangs on Node 26, the current LTS. Playwright 1.58.2's unzip stalls after the download on Node 26; 1.61.1 has the fix and also supports Ubuntu 26.04.
 
 - Help text lists `--output-dir` and the `--fullpage` alias, which the parser accepted but never documented. The README points at `--help` as the full flag list, so the omission made that claim false.
