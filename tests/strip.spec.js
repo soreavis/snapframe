@@ -223,8 +223,12 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <div class="green" style="height: 50px"></div>`],
     ["an overlay that covers most of the screen stays", 288 * 140, `
       <div class="green" style="position: fixed; width: 288px; height: 140px"></div>`],
-    ["a fixed content pane stays without main, the bars around it go, also one longer than the screen", 240 * 160, `
-      <div class="red" style="position: fixed; top: 0; width: 100%; height: 40px"></div>
+    ["boxes just under 60% of the screen go, wide or high", 320 * 200, `
+      <div class="red" style="position: fixed; width: 320px; height: 119px"></div>
+      <div class="red" style="position: fixed; right: 0; width: 191px; height: 200px"></div>
+      <div class="green" style="height: 200px"></div>`],
+    ["a fixed content pane stays without main, the bars around it go, also when they are longer than the screen", 240 * 160, `
+      <div class="red" style="position: fixed; top: 0; width: 1000px; height: 40px"></div>
       <div class="red" style="position: fixed; top: 40px; width: 80px; height: 1000px"></div>
       <div class="green" style="position: fixed; inset: 40px 0 0 80px"></div>`],
     ["a sticky form with a field named style goes", 320 * 50, `
