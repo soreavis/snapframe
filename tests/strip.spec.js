@@ -242,6 +242,14 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       <div class="red" style="position: fixed; width: 320px; height: 119px"></div>
       <div class="red" style="position: fixed; right: 0; width: 191px; height: 200px"></div>
       <div class="green" style="height: 200px"></div>`],
+    ["a large sheet and a large drawer go when only their edge is on the screen", 320 * 200, `
+      <div class="red" style="position: fixed; bottom: -90px; width: 320px; height: 130px"></div>
+      <div class="red" style="position: fixed; left: -232px; width: 272px; height: 200px"></div>
+      <div class="green" style="height: 200px"></div>`],
+    ["sticky bars go also when they are longer than the screen", 320 * 200, `
+      <div class="red" style="position: sticky; top: 0; width: 1000px; height: 40px"></div>
+      <div class="red" style="position: sticky; top: 0; float: left; width: 80px; height: 1000px"></div>
+      <div class="green" style="height: 200px"></div>`],
     ["a fixed content pane stays without main, the bars around it go, also when they are longer than the screen", 240 * 160, `
       <div class="red" style="position: fixed; top: 0; width: 1000px; height: 40px"></div>
       <div class="red" style="position: fixed; top: 40px; width: 80px; height: 1000px"></div>
@@ -271,6 +279,18 @@ test.describe("what --strip keeps, in green, and takes out, in red", () => {
       </script></body>`,
     };
     expect(await count(await cli("--strip", "--full-page", pageUrl, ...SIZE))).toEqual({ content: 320 * 300, furniture: 0 });
+  });
+
+  test("closed sheets beside the screen go, blocks further down the page stay", async () => {
+    served = {
+      body: `<!doctype html><style>body { margin: 0 } div { width: 100%; height: 130px; background: #0f0 }</style>
+        <div style="width: 700px; height: 300px"></div>
+        <div style="position: sticky; top: 0"></div>
+        <section style="transform: translateZ(0); height: 130px"><div style="position: fixed"></div></section>
+        <div style="position: fixed; top: 100vh; background: #f00"></div>
+        <div style="position: fixed; top: 200vh; left: 200vw; height: 200px; background: #f00"></div>`,
+    };
+    expect(await count(await cli("--strip", "--full-page", pageUrl, ...SIZE))).toEqual({ content: 700 * 300 + 320 * 260, furniture: 0 });
   });
 
   test("a header and a long side bar leave no empty space in a grid", async () => {
